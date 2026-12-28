@@ -35,6 +35,7 @@ summary{cursor:pointer;font-size:14px;min-height:28px}details p{font-size:14px;m
 <div class="row"><button data-f="53">53 楼</button><button data-f="30">30 楼</button><button data-f="15">15 楼</button><button id="open">实时 3D（建议用电脑）</button></div>
 <details><summary>哪些是真实数据，哪些是示意</summary><div>
 <p><strong>按真实坐标和高度：</strong>Merdeka 118、KL Tower、双峰塔、Exchange 106 等约 100 栋高楼。湖泊、公路和绿地按 OpenStreetMap 手工描绘，约略准确。</p>
+<p><strong>ARI Permaisuri 三栋：</strong>位置取自地图，高度按 43、39、24 层估算，外形是示意。</p>
 <p><strong>示意：</strong>其余民房和中层楼、树木、远山、云、阳台尺寸与栏杆款式。附近新建或将建的高楼可能没有显示。</p>
 <p><strong>推算：</strong>阳台朝向约 329°（误差约 ±10°），视线高度约每层 3.1 米。二十四山以地图正北标示，不能代替现场罗盘。</p>
 <p>地图资料 © OpenStreetMap contributors；高楼资料：Wikipedia。</p></div></details></div>
@@ -43,7 +44,7 @@ summary{cursor:pointer;font-size:14px;min-height:28px}details p{font-size:14px;m
 {
 const $=i=>document.getElementById(i),D=Math.PI/180,view=$('view'),pan=$('pan');
 const V={pano:[237,421,.36,-.88],city:[281,411,.2,-.3],tele:[331,371,.14,-.1]};// 起讫方位, 上下 tan
-const LM=[['Merdeka 118',3.141335,101.700659,679],['KL Tower',3.15282,101.70382,466],['双峰塔',3.1579,101.71165,452],['TRX',3.143167,101.718667,454],['Mid Valley',3.115972,101.675444,200],['Maluri',3.127722,101.728056,176]].map(a=>{const x=(a[2]-101.717181)*111160-14,y=(a[1]-3.102434)*110580-25;let b=Math.atan2(x,y)/D;if(b<200)b+=360;if(b<237)b+=360;return{n:a[0],h:a[3],b,d:Math.hypot(x,y)}});
+const LM=[['Merdeka 118',3.141335,101.700659,679],['KL Tower',3.15282,101.70382,466],['双峰塔',3.1579,101.71165,452],['TRX',3.143167,101.718667,454],['Mid Valley',3.115972,101.675444,200],['Maluri',3.127722,101.728056,176],['ARI Ixora',3.1093122,101.7168442,138]].map(a=>{const x=(a[2]-101.717181)*111160-14,y=(a[1]-3.102434)*110580-25;let b=Math.atan2(x,y)/D;if(b<200)b+=360;if(b<237)b+=360;return{n:a[0],h:a[3],b,d:Math.hypot(x,y)}});
 const SH='子癸丑艮寅甲卯乙辰巽巳丙午丁未坤申庚酉辛戌乾亥壬';
 const s={v:'pano',m:'day',f:53,b:347};let seq=0;
 const mid=()=>{const a=V[s.v];return a?a[0]+(view.scrollLeft+view.clientWidth/2)/pan.clientWidth*(a[1]-a[0]):null};
