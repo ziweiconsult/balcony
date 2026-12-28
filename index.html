@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<title>A-53-18 阳台模拟景观</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--ink:#fff;--panel:#14252b;--hot:#ffcf5a}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--panel);color:var(--ink);font:16px/1.5 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden;display:flex;flex-direction:column}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{padding:8px 16px;font-size:14px;display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline}
+h1{margin:0;font-size:18px;line-height:1.3}
+#view{flex:1;overflow-x:auto;overflow-y:hidden;position:relative;background:#7fa9c4;scrollbar-width:none;cursor:grab}
+#view:focus-visible{outline:3px solid var(--hot);outline-offset:-3px}
+#pan{height:100%;position:relative;overflow:hidden}
+#pan img{width:100%;height:100%;display:block;-webkit-user-drag:none;user-select:none}
+.t{position:absolute;bottom:0;transform:translateX(-50%);background:#14252bcc;font-size:13px;padding:1px 7px;white-space:nowrap}.t b{color:var(--hot)}
+.l{position:absolute;transform:translate(-50%,-100%);background:#14252b;font-size:13px;font-weight:700;line-height:1.3;padding:3px 7px;border-radius:4px;white-space:nowrap}.l b{font-weight:400;color:var(--hot)}
+.k{position:absolute;width:1px;background:#fff}
+#msg{position:absolute;left:16px;top:12px;background:#14252b;padding:4px 10px;border-radius:4px;font-size:14px}
+</style></head><body>
+<header><h1>A-53-18 阳台模拟景观</h1><span id="where">左右滑动转头</span></header>
+<div id="view" tabindex="0" aria-label="阳台景观，左右滑动"><div id="pan"></div><div id="msg">正在载入画面…</div></div>
+<style>
+#panel{padding:10px 16px 12px}#panel>*{max-width:1100px;margin-inline:auto}
+.row{display:flex;gap:8px;margin-bottom:8px;overflow-x:auto;scrollbar-width:none}
+button{font:inherit;font-size:15px;color:#fff;background:#2b434b;border:0;border-radius:6px;min-height:44px;padding:0 13px;flex:none;cursor:pointer}
+button[aria-pressed=true]{background:var(--hot);color:#1c1a10;font-weight:700}
+button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+summary{cursor:pointer;font-size:14px;min-height:28px}details p{font-size:14px;margin:4px 0;max-width:72ch}details[open] div{max-height:26vh;overflow:auto}
+#three{position:fixed;inset:0;z-index:5;background:var(--panel);display:flex;flex-direction:column}#three[hidden]{display:none}#three iframe{flex:1;border:0;width:100%}#three button{margin:6px 16px;align-self:flex-start}
+</style>
+<div id="panel">
+<div class="row"><button data-v="pano">阳台全景</button><button data-v="city">城市</button><button data-v="tele">望远</button><button data-v="pool">往下看</button></div>
+<div class="row"><button data-m="day">白天</button><button data-m="dusk">傍晚</button><button data-m="night">夜晚</button></div>
+<div class="row"><button data-f="53">53 楼</button><button data-f="30">30 楼</button><button data-f="15">15 楼</button><button id="open">实时 3D（建议用电脑）</button></div>
+<details><summary>哪些是真实数据，哪些是示意</summary><div>
+<p><strong>按真实坐标和高度：</strong>Merdeka 118、KL Tower、双峰塔、Exchange 106 等约 100 栋高楼。湖泊、公路和绿地按 OpenStreetMap 手工描绘，约略准确。</p>
+<p><strong>示意：</strong>其余民房和中层楼、树木、远山、云、阳台尺寸与栏杆款式。附近新建或将建的高楼可能没有显示。</p>
+<p><strong>推算：</strong>阳台朝向约 329°（误差约 ±10°），视线高度约每层 3.1 米。二十四山以地图正北标示，不能代替现场罗盘。</p>
+<p>地图资料 © OpenStreetMap contributors；高楼资料：Wikipedia。</p></div></details></div>
+<div id="three" hidden><button id="close">返回图片版</button></div>
+<script>
+{
+const $=i=>document.getElementById(i),D=Math.PI/180,view=$('view'),pan=$('pan');
+const V={pano:[237,421,.36,-.88],city:[281,411,.2,-.3],tele:[331,371,.14,-.1]};// 起讫方位, 上下 tan
+const LM=[['Merdeka 118',3.141335,101.700659,679],['KL Tower',3.15282,101.70382,466],['双峰塔',3.1579,101.71165,452],['TRX',3.143167,101.718667,454],['Mid Valley',3.115972,101.675444,200],['Maluri',3.127722,101.728056,176]].map(a=>{const x=(a[2]-101.717181)*111160-14,y=(a[1]-3.102434)*110580-25;let b=Math.atan2(x,y)/D;if(b<200)b+=360;if(b<237)b+=360;return{n:a[0],h:a[3],b,d:Math.hypot(x,y)}});
+const SH='子癸丑艮寅甲卯乙辰巽巳丙午丁未坤申庚酉辛戌乾亥壬';
+const s={v:'pano',m:'day',f:53,b:347};let seq=0;
+const mid=()=>{const a=V[s.v];return a?a[0]+(view.scrollLeft+view.clientWidth/2)/pan.clientWidth*(a[1]-a[0]):null};
+const aim=()=>{const a=V[s.v];if(a)view.scrollLeft=(s.b-a[0])/(a[1]-a[0])*pan.clientWidth-view.clientWidth/2;else view.scrollLeft=(pan.clientWidth-view.clientWidth)/2};
+function fit(){const a=V[s.v];pan.style.width=(a?view.clientHeight*(a[1]-a[0])*D/(a[2]-a[3]):Math.max(view.clientWidth,view.clientHeight*.75))+'px';labels();aim()}
+function labels(){pan.querySelectorAll('.l,.k,.t').forEach(e=>e.remove());const a=V[s.v];if(!a)return;const W=pan.clientWidth,H=view.clientHeight,E=s.f*3.1+1.6,X=b=>(b-a[0])/(a[1]-a[0])*W,put=(c,x,y,h,html)=>{const e=document.createElement('div');e.className=c;e.style.left=x+'px';if(y!=null)e.style.top=y+'px';if(h)e.style.height=h+'px';if(html)e.append(...html);pan.append(e);return e},bo=t=>{const b=document.createElement('b');b.textContent=t;return b};
+ for(let b=Math.ceil(a[0]/15)*15;b<a[1];b+=15)put('t',X(b),null,0,[bo(SH[b%360/15]),' '+b%360+'°']);
+ const used=[];for(const l of LM){if(l.b<a[0]+1||l.b>a[1]-1)continue;const x=X(l.b),y=(a[2]-(l.h-E)/l.d)/(a[2]-a[3])*H,e=put('l',x,0,0,[l.n+' ',bo((l.d/1000).toFixed(1)+' km')]),w=e.offsetWidth;let t=y-10;for(let i=0;i<8;i++){const c=used.find(u=>Math.abs(u[0]-x)<(u[2]+w)/2+5&&Math.abs(u[1]-t)<27);if(!c)break;t=c[1]-28}t=Math.max(26,t);used.push([x,t,w]);e.style.top=t+'px';put('k',x,t,Math.max(0,y-t))}}
+function where(){const b=mid();if(b==null){$('where').textContent='53 楼 · 往下看设施层与泳池';return}s.b=b;const q=(Math.round(b)%360+360)%360;$('where').textContent=`${s.f} 楼 · 正望 ${q}° · ${SH[Math.floor((q+7.5)%360/15)]}山`}
+function show(){if(s.v!='city'&&s.f!=53)s.f=53;const k=++seq,i=new Image();$('msg').hidden=false;$('msg').textContent='正在载入画面…';i.alt='A 座 18 号单位阳台的模拟景观';
+ for(const[a,k]of[['v','v'],['m','m'],['f','f']])document.querySelectorAll(`[data-${a}]`).forEach(b=>{b.setAttribute('aria-pressed',b.dataset[a]==s[k]&&!(s.v=='pool'&&a!='v'));});
+ i.onload=()=>{if(k!=seq)return;pan.replaceChildren(i);$('msg').hidden=true;fit();where()};i.onerror=()=>{if(k==seq)$('msg').textContent='画面没有载入，请检查网络后再点一次。'};i.src=s.v=='pool'?'pool.jpg':`${s.v}-${s.f}-${s.m}.jpg`}
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{s.v=b.dataset.v;if(s.v=='tele')s.b=356;show()});
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{s.m=b.dataset.m;if(s.v=='pool')s.v='pano';show()});
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{s.f=+b.dataset.f;if(s.f!=53||s.v=='pool')s.v='city';show()});
+view.addEventListener('scroll',()=>{if(pan.firstChild&&$('msg').hidden)where()},{passive:true});
+let g=null;view.addEventListener('pointerdown',e=>{if(e.pointerType=='mouse'){g=[e.clientX,view.scrollLeft];view.setPointerCapture(e.pointerId)}});view.addEventListener('pointermove',e=>{if(g)view.scrollLeft=g[1]-e.clientX+g[0]});for(const n of['pointerup','pointercancel'])view.addEventListener(n,()=>g=null);
+let lw=0,lh=0;const ro=new ResizeObserver(()=>{if(view.clientWidth==lw&&view.clientHeight==lh)return;lw=view.clientWidth;lh=view.clientHeight;if($('msg').hidden)fit()});ro.observe(view);
+$('open').onclick=()=>{const f=document.createElement('iframe');f.src='3d.html';f.title='实时 3D 版';$('three').append(f);$('three').hidden=false;$('close').focus()};
+$('close').onclick=()=>{$('three').querySelector('iframe')?.remove();$('three').hidden=true};
+const hot=window.claude?.hot,start=d=>{if(d&&d.v)Object.assign(s,d);show()};hot?.snapshot?.(()=>({...s}));hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
